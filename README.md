@@ -2,7 +2,7 @@
 
 New Hampshire grocery deals, meals and a store-by-store trip list. **Flyers are currently sourced for the Concord, NH area (03301)**; prices can differ at other NH locations. Repo, Vercel project and domain keep the `concord-deals` name.
 
-Mobile-first demo: paste a shopping list and see the cheapest store this week for each item, using the current weekly flyers for **Market Basket**, **Hannaford**, **Aldi**, **Shaw's**, **Sam's Club**, and **Walmart** in Concord, NH (03301).
+Mobile-first demo: paste a shopping list and see the cheapest store this week for each item, using the current weekly flyers for **Market Basket**, **Hannaford**, **Aldi**, **Shaw's**, **Sam's Club**, **Walmart**, **Target**, **Costco**, **Dollar General** (all via Flipp, 03301) and the **Concord Food Co-op** (Co+op Deals) in Concord, NH.
 
 ## How it works
 - `api/deals.js` is a Vercel Node function. It fetches the current flyers live, normalizes them to `{item, price, price_text, unit, store, valid_from, valid_to, source_url}`, and caches the result with `s-maxage=3600`.
@@ -16,8 +16,13 @@ Mobile-first demo: paste a shopping list and see the cheapest store this week fo
 ## Planned fallback: vision extraction
 The plan is to run a vision model on the flyer page images (`f.wishabi.net/flyers/{id}/…jpg`, or the stores' own web/PDF flyers) to pull item, price/unit, and dates from image-heavy layouts. This is **not wired up yet** because no model API key is configured.
 
-## Next stores
-Costco.
+## Concord Food Co-op (Co+op Deals, not on Flipp)
+`lib/coop.js` reads the Co+op Deals flyer (https://www.deals.coop/concord-food-co-op-concord/deals/flyers) from the ad-viewer API behind that SPA (found in its JS bundle): anonymous `POST https://www.ecomadviewer.com/concord-food-co-op-concord/api/account/authenticate` -> `authToken`, then `GET …/api/ads` with `Authorization: Bearer`. Each flyer tile carries BRAND / TITLE / SIZE / PRICE text, copied verbatim (`3.99` -> $3.99; `2/$8` -> price 8 with `pre_price_text: "2/"`, so the existing multi-buy rules apply). Units come only from the SIZE text. BOGO tiles print no price and are listed in `stores["Concord Food Co-op"].unpriced`, never as deals. Flyers run two weeks (e.g. Nov 18 – Dec 1); the ad whose window contains now is used. Co+op Deals is a regional (NCG Northeast) flyer, so every deal carries `availability: "Co+op Deals regional flyer: may not be carried at the Concord store"` (shown on cards; not `flag`, so it does not drop items from matching). Deals have no `flipp_item_id` (no pin button); `coop_space_id` identifies the tile.
+- Fail-soft: `fetchCoop()` never throws (8 s timeout per request, errors become an `unavailable` status). `/api/deals` fetches it in parallel with Flipp, and `mergeCoop()` falls back to `data/coop_deals.json` while its flyer is valid. `npm run snapshot` refreshes that file and keeps the old one if the fetch fails; `--history-only` doesn't touch it.
+
+## Stores added Nov 29 2026 (Flipp, 03301)
+- **Target** (weekly circular; general merchandise mixed in, matching keeps only grocery-like items), **Costco** ("CP Grocery" book; nearest warehouse is Nashua, ~36 mi; "Membership required" label), **Dollar General** (weekly ad; 197 Fisherville Rd, Penacook; DG digital-coupon prices get the coupon label). `scripts/resolve_units.mjs` name-based package sizes now also apply to Costco and Target.
+- Evaluated, not added: Walgreens / CVS (pharmacy ads; grocery is mostly drinks/candy, many loyalty-card prices), Family Dollar (few grocery items, mostly pet/household), Ocean State Job Lot (general merchandise), Trader Joe's (no priced flyer; nearest store Bedford/Nashua), BJ's (not on Flipp for 03301; nearest club Manchester), Price Chopper / Market 32 (nearest store about an hour from Concord; not on Flipp for 03301).
 
 ## Custom domain
 To serve this at `deals.goodbotai.tech`, add a Hostinger DNS CNAME `deals` -> `cname.vercel-dns.com`, then add the domain to the Vercel project.

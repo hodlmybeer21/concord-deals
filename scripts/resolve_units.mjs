@@ -11,6 +11,8 @@ async function cached(path, url) {
 }
 const data = JSON.parse(fs.readFileSync('data/deals.json', 'utf8'));
 const OV = JSON.parse(fs.readFileSync('data/unit_overrides.json', 'utf8'));
+// stores whose flyer item NAMES state the package size (Costco/Target added 2026-11-29; Walmart/Sam's Club unchanged)
+const NAME_STORES = new Set(['Walmart', "Sam's Club", 'Costco', 'Target']);
 const stats = {}; const map = {};
 for (const [store, s] of Object.entries(data.stores)) {
   if (!s.flyer_id) continue;
@@ -23,7 +25,7 @@ for (const [store, s] of Object.entries(data.stores)) {
     const it = pool.splice(i, 1)[0]; d.flipp_item_id = it.id;
     let det; try { det = await cached(`${C}/items/${it.id}.json`, `${BASE}/items/${it.id}`); } catch { st.fetch_err++; continue; }
     let r = resolveUnit(det.item || det); const ov = OV[it.id] && OV[it.id].unit ? OV[it.id] : null;
-    if (!r && !ov && (store === 'Walmart' || store === "Sam's Club")) {
+    if (!r && !ov && NAME_STORES.has(store)) {
       const n = resolveFromName(d.item);
       if (n) { d.unit = n.unit; d.unit_source = `item name: "${d.item}" (states "${n.text.trim()}") via ${BASE}/items/${it.id}`; d.flag = null; st.resolved++; st.by_name = (st.by_name || 0) + 1; map[it.id] = { unit: d.unit, unit_source: d.unit_source }; continue; }
     }

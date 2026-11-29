@@ -2,6 +2,7 @@ const { fetchLive, STORES, flyerUrl, enrichAlcohol } = require('../lib/flipp');
 const relink = u => { const m = /^https:\/\/flipp\.com\/flyer\/(\d+)$/.exec(u || ''); return m ? flyerUrl(m[1]) : u; }; // same flyer, en-us viewer path (see lib/flipp.js)
 const fs = require('fs'), path = require('path');
 const Cond = require('../conditions.js');
+const Coop = require('../lib/coop'); // Concord Food Co-op via Co+op Deals (not on Flipp); fail-soft
 const readJ = f => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8')); } catch { return null; } };
 // conditional-price labels (multi-buy, must buy N, digital coupon, limits…) from Flipp item-detail text + hand-checked overrides
 function addConditions(deals) {
@@ -10,8 +11,9 @@ function addConditions(deals) {
     if (c) { c.detail_url = det[id] ? `https://backflipp.wishabi.com/flipp/items/${id}` : null; c.detail_fetched_at = det[id] ? at : null; if (o) c.override = { basis: o.basis, image: o.image }; d.cond = c; } else delete d.cond; }
 }
 module.exports = Object.assign(async (req, res) => {
-  let out;
-  try { out = await fetchLive(); } catch (e) { out = null; }
+  // Flipp stores and the Co-op (Co+op Deals) are fetched in parallel; the Co-op fetch never throws (lib/coop.js returns a status object).
+  const [live, coop] = await Promise.all([fetchLive().catch(() => null), Coop.fetchCoop().catch(() => null)]);
+  let out = live;
   // fall back per-store to committed snapshot (real scraped data, never fabricated)
   let snap = null;
   try { snap = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'deals.json'), 'utf8')); } catch {}
@@ -24,6 +26,8 @@ module.exports = Object.assign(async (req, res) => {
       out.stores[s].source_url = relink(out.stores[s].source_url);
     } else if (!st) out.stores[s] = { status: 'unavailable', reason: 'fetch failed' };
   }
+  // Concord Food Co-op: live Co+op Deals data, else the committed data/coop_deals.json while its flyer is valid; never affects other stores
+  try { Coop.mergeCoop(out, coop, readJ('coop_deals.json')); } catch {}
   // web-priced stores (cached basket from the store's own site) replace flyer data when available
   try {
     const w = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'web_samsclub.json'), 'utf8'));
