@@ -8,8 +8,13 @@ test('tampered token rejected', () => { const t = E.unsubToken('a@b.co', S); con
 test('wrong secret / wrong purpose / expired rejected', () => { const t = E.confirmToken('a@b.co', S); assert.equal(E.verify(t, 'other', 'c'), null); assert.equal(E.verify(t, S, 'u'), null); assert.equal(E.verify(t, S, 'c', Date.now() + 73 * 36e5), null); assert.equal(E.verify('garbage', S, 'c'), null); });
 test('unsubscribe token never expires', () => { const t = E.unsubToken('a@b.co', S); assert.ok(E.verify(t, S, 'u', Date.now() + 10 * 365 * 864e5)); });
 test('missingEnv lists every absent var', () => { assert.deepEqual(E.missingEnv(['send', 'audience', 'postal'], {}).sort(), ['EMAIL_TOKEN_SECRET', 'MAIL_FROM', 'MAIL_POSTAL_ADDRESS', 'RESEND_API_KEY', 'RESEND_AUDIENCE_ID']); });
-test('subscribe fails safe with no env: 503, nothing sent', async () => { for (const k of ['RESEND_API_KEY','RESEND_AUDIENCE_ID','MAIL_FROM','MAIL_POSTAL_ADDRESS','EMAIL_TOKEN_SECRET','CRON_SECRET']) delete process.env[k];
+test('subscribe fails safe with no env: 503, nothing sent', async () => { for (const k of ['RESEND_API_KEY','RESEND_AUDIENCE_ID','MAIL_FROM','MAIL_POSTAL_ADDRESS','EMAIL_TOKEN_SECRET','CRON_SECRET','EMAIL_SIGNUPS_ENABLED']) delete process.env[k];
   const r = mockRes(); calls.length = 0; await require('../api/subscribe')({ method: 'POST', headers: {}, body: { email: 'x@y.co' } }, r);
+  assert.equal(r.code, 503); assert.match(JSON.parse(r.body).error, /closed|no longer accepting/i); assert.equal(calls.filter(u => u.includes('resend')).length, 0); });
+test('when EMAIL_SIGNUPS_ENABLED=true, subscribe fails safe with no env: 503 and missing list, nothing sent', async () => { for (const k of ['RESEND_API_KEY','RESEND_AUDIENCE_ID','MAIL_FROM','MAIL_POSTAL_ADDRESS','EMAIL_TOKEN_SECRET','CRON_SECRET']) delete process.env[k];
+  process.env.EMAIL_SIGNUPS_ENABLED = 'true';
+  const r = mockRes(); calls.length = 0; await require('../api/subscribe')({ method: 'POST', headers: { 'x-forwarded-for': '2.2.2.2' }, body: { email: 'x@y.co' } }, r);
+  delete process.env.EMAIL_SIGNUPS_ENABLED;
   assert.equal(r.code, 503); assert.ok(JSON.parse(r.body).missing.includes('RESEND_API_KEY')); assert.equal(calls.filter(u => u.includes('resend')).length, 0); });
 test('subscribe honeypot pretends success, sends nothing', async () => { const r = mockRes(); calls.length = 0; await require('../api/subscribe')({ method: 'POST', headers: { 'x-forwarded-for': '9.9.9.9' }, body: { email: 'x@y.co', website: 'spam' } }, r); assert.equal(r.code, 200); assert.equal(calls.length, 0); });
 test('digest refuses without CRON_SECRET', async () => { const r = mockRes(); await require('../api/digest')({ url: '/api/digest', headers: {} }, r); assert.equal(r.code, 503); });
@@ -27,7 +32,11 @@ function withResendStub(fn) { return async () => { const sent = []; const orig =
 test('no postal address: subscriber broadcast blocked with 503, nothing sent', withResendStub(async sent => { Object.assign(process.env, FULL); delete process.env.MAIL_POSTAL_ADDRESS;
   const r = mockRes(); await require('../api/digest')({ url: '/api/digest', headers: { authorization: 'Bearer c' } }, r);
   assert.equal(r.code, 503); assert.equal(JSON.parse(r.body).error, 'postal address required'); assert.equal(sent.length, 0); }));
-test('no postal address: signup blocked ("opening soon"), nothing sent', withResendStub(async sent => { const r = mockRes(); await require('../api/subscribe')({ method: 'POST', headers: { 'x-forwarded-for': '1.2.3.4' }, body: { email: 'new@x.co' } }, r);
+test('signups shut off: POST is refused even with a valid email, nothing sent', withResendStub(async sent => { const r = mockRes(); await require('../api/subscribe')({ method: 'POST', headers: { 'x-forwarded-for': '1.2.3.4' }, body: { email: 'new@x.co' } }, r);
+  assert.equal(r.code, 503); assert.match(JSON.parse(r.body).error, /closed|no longer accepting/i); assert.equal(sent.length, 0); }));
+test('when EMAIL_SIGNUPS_ENABLED=true but no postal address: signup blocked ("opening soon"), nothing sent', withResendStub(async sent => { process.env.EMAIL_SIGNUPS_ENABLED = 'true';
+  const r = mockRes(); await require('../api/subscribe')({ method: 'POST', headers: { 'x-forwarded-for': '1.2.3.5' }, body: { email: 'new@x.co' } }, r);
+  delete process.env.EMAIL_SIGNUPS_ENABLED;
   assert.equal(r.code, 503); assert.match(JSON.parse(r.body).error, /opening soon/); assert.equal(sent.length, 0); }));
 test('test path sends exactly one email to the hardcoded test address, address placeholder marked, reply-to set', withResendStub(async sent => { const r = mockRes(); await require('../api/digest')({ url: '/api/digest?test=1', headers: { authorization: 'Bearer c' } }, r);
   const j = JSON.parse(r.body); assert.equal(r.code, 200); assert.equal(j.sent, 1); assert.equal(sent.length, 1);
@@ -39,10 +48,15 @@ test('with postal address set, broadcast goes to subscribers with reply-to + uns
   assert.equal(r.code, 200); const batch = sent.find(x => x.u.endsWith('/emails/batch')).body; assert.deepEqual(batch[0].to, ['sub@x.co']); assert.equal(batch[0].reply_to, 'nhcart@mail.grokbot.com'); assert.match(batch[0].html, /PO Box 1/); }));
 
 // ---- status endpoint, click-to-unsubscribe ----
-test('status: open only when MAIL_POSTAL_ADDRESS and send/audience env are set', withResendStub(async sent => { Object.assign(process.env, FULL); delete process.env.MAIL_POSTAL_ADDRESS;
+test('status: closed by default; open only when EMAIL_SIGNUPS_ENABLED=true and MAIL_POSTAL_ADDRESS and send/audience env are set', withResendStub(async sent => { Object.assign(process.env, FULL); delete process.env.MAIL_POSTAL_ADDRESS; delete process.env.EMAIL_SIGNUPS_ENABLED;
   const st = async () => { const r = mockRes(); await require('../api/subscribe')({ method: 'GET', url: '/api/subscribe?status=1', headers: {} }, r); assert.equal(r.code, 200); return JSON.parse(r.body).open; };
-  assert.equal(await st(), false); process.env.MAIL_POSTAL_ADDRESS = 'PO Box 1, Concord NH 03301'; assert.equal(await st(), true);
-  delete process.env.RESEND_AUDIENCE_ID; assert.equal(await st(), false); Object.assign(process.env, FULL); delete process.env.MAIL_POSTAL_ADDRESS; assert.equal(sent.length, 0); }));
+  assert.equal(await st(), false);
+  process.env.MAIL_POSTAL_ADDRESS = 'PO Box 1, Concord NH 03301';
+  assert.equal(await st(), false, 'postal + send/audience is not enough while signups are shut off');
+  process.env.EMAIL_SIGNUPS_ENABLED = 'true';
+  assert.equal(await st(), true);
+  delete process.env.RESEND_AUDIENCE_ID; assert.equal(await st(), false);
+  Object.assign(process.env, FULL); delete process.env.MAIL_POSTAL_ADDRESS; delete process.env.EMAIL_SIGNUPS_ENABLED; assert.equal(sent.length, 0); }));
 test('subscribe POST errors carry a human message in `error`', withResendStub(async () => { const r = mockRes(); await require('../api/subscribe')({ method: 'POST', headers: { 'x-forwarded-for': '7.7.7.7' }, body: { email: 'nope' } }, r);
   assert.equal(r.code, 400); assert.match(JSON.parse(r.body).error, /valid email/); }));
 const UNS = (method, token, body) => { const r = mockRes(); return require('../api/unsubscribe')({ method, url: '/api/unsubscribe?token=' + encodeURIComponent(token), headers: {}, body }, r).then(() => r); };
