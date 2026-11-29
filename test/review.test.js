@@ -28,8 +28,9 @@ test('best this week: every entry is a real confirmed-unit flyer deal, ranked by
 test('receipt/paste: keeps item names, drops prices, totals, payment and store lines', () => {
   const out = ctx.cleanLines('MARKET BASKET #12\nBANANAS 1.29 lb @ 0.59\nGRND BEEF 85% 6.49\nEGGS LG DOZ 3.99\nSUBTOTAL 12.99\nTAX 0.00\nVISA 12.99\nmilk, coffee');
   assert.deepEqual(out, ['bananas', 'ground beef', 'eggs', 'milk', 'coffee']); assert.ok(out.every(x => !/\d/.test(x))); });
-test('index.html: wrong-price mailto, signup is inert until the backend says open, no savings math', () => {
-  assert.match(SRC, /nhcart@mail\.grokbot\.com/); assert.match(SRC, /SIGNUP=!!\(j&&j\.open===true\)/); assert.match(SRC, /disabled aria-disabled="true"/);
+test('index.html: wrong-price mailto, no signup form or coming-soon leftover, no savings math', () => {
+  assert.match(SRC, /nhcart@mail\.grokbot\.com/);
+  assert.doesNotMatch(SRC, /signupHtml|wireSignup|id="signup"|Coming soon|Weekly deals email|\/api\/subscribe/);
   assert.ok(!/regular_price|you save \$|\bsave \$\{/i.test(SRC)); });
 test('share codec round-trips unicode list text', () => {
   const e = new Function(`return ${SRC.match(/const b64e=(o=>[^;]*);/)[1]}`)(), d = new Function(`return ${SRC.match(/const b64d=(t=>[\s\S]*?charCodeAt\(0\)\)\)\));/)[1]}`)();
