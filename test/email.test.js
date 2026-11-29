@@ -53,3 +53,45 @@ test('unsubscribe confirm button POST unsubscribes and shows a page', withResend
 test('RFC 8058 one-click POST unsubscribes (JSON)', withResendStub(async sent => { const r = await UNS('POST', E.unsubToken('sub@x.co', S), { 'List-Unsubscribe': 'One-Click' });
   assert.equal(r.code, 200); assert.deepEqual(JSON.parse(r.body), { ok: true }); assert.equal(sent.length, 1); }));
 test('unsubscribe POST with a bad token is refused, nothing changed', withResendStub(async sent => { const r = await UNS('POST', 'bad', { 'List-Unsubscribe': 'One-Click' }); assert.equal(r.code, 400); assert.equal(sent.length, 0); }));
+
+test('postal address sits only as a small grey last line in email footers, never on web pages', withResendStub(async sent => {
+  process.env.MAIL_POSTAL_ADDRESS = 'PO Box 1, Concord NH 03301';
+  const r = mockRes(); await require('../api/digest')({ url: '/api/digest', headers: { authorization: 'Bearer c' } }, r);
+  const batch = sent.find(x => x.u.endsWith('/emails/batch')).body[0];
+  const html = batch.html, text = batch.text;
+  assert.match(html, /class="postal"/);
+  assert.match(html, /font:10px\/1\.45 Arial,Helvetica,sans-serif;color:#9aa6a2/);
+  const addrAt = html.lastIndexOf('PO Box 1, Concord NH 03301');
+  assert.ok(addrAt > html.lastIndexOf('Sent by NH Cart'));
+  assert.ok(addrAt > html.lastIndexOf('Unsubscribe'));
+  assert.doesNotMatch(html, /Sent by NH Cart \([^)]+\), PO Box 1/);
+  assert.match(text, /\nPO Box 1, Concord NH 03301\n?$/);
+  assert.doesNotMatch(text, /Sent by NH Cart \([^)]+\), PO Box 1/);
+  const conf = E.confirmEmail('new@x.co', 'https://nhcart.goodbotai.tech/api/confirm?token=x', process.env);
+  assert.match(conf.html, /class="postal"/);
+  assert.match(conf.html, /PO Box 1, Concord NH 03301/);
+  const web = E.page("You're subscribed", '<p>ok</p>');
+  assert.doesNotMatch(web, /PO Box 1/);
+  assert.doesNotMatch(web, /MAIL_POSTAL_ADDRESS/);
+  assert.doesNotMatch(web, /mailing address/);
+  const un = mockRes();
+  await require('../api/unsubscribe')({ method: 'GET', url: '/api/unsubscribe?token=' + encodeURIComponent(E.unsubToken('sub@x.co', S)) }, un);
+  assert.doesNotMatch(un.body, /PO Box 1/);
+  assert.doesNotMatch(un.body, /MAIL_POSTAL_ADDRESS/);
+  const ok = mockRes();
+  // confirm page with a valid token will try Resend; just check the static page helper and signup status JSON
+  const st = mockRes(); await require('../api/subscribe')({ method: 'GET', url: '/api/subscribe?status=1', headers: {} }, st);
+  assert.doesNotMatch(st.body, /PO Box 1/);
+  delete process.env.MAIL_POSTAL_ADDRESS;
+}));
+test('test digest with postal address set does not call it a placeholder', withResendStub(async sent => {
+  process.env.MAIL_POSTAL_ADDRESS = 'PO Box 1, Concord NH 03301';
+  const r = mockRes(); await require('../api/digest')({ url: '/api/digest?test=1', headers: { authorization: 'Bearer c' } }, r);
+  const b = sent[0].body;
+  assert.equal(r.code, 200); assert.deepEqual(b.to, ['hodlmybeer21@gmail.com']);
+  assert.match(b.html, /PO Box 1, Concord NH 03301/);
+  assert.match(b.html, /class="postal"/);
+  assert.doesNotMatch(b.html, /placeholder until one is set/);
+  assert.doesNotMatch(b.text, /placeholder until one is set/);
+  delete process.env.MAIL_POSTAL_ADDRESS;
+}));

@@ -63,7 +63,7 @@ Env vars (set in Vercel → Project → Settings → Environment Variables, Prod
 | `RESEND_API_KEY` | Resend API key (Sending + Contacts access) |
 | `RESEND_AUDIENCE_ID` | Resend Audience id for NH Cart subscribers |
 | `MAIL_FROM` | e.g. `deals@nhcart.goodbotai.tech` (domain verified in Resend) |
-| `MAIL_POSTAL_ADDRESS` | **required by CAN-SPAM**: a real postal address (street, PO box or registered mailbox) |
+| `MAIL_POSTAL_ADDRESS` | **required by CAN-SPAM**: a real postal address (street, PO box or registered mailbox). Included only as a small grey last line in the email footer; never shown on the website. |
 | `EMAIL_TOKEN_SECRET` | random 32+ byte string (`openssl rand -base64 32`) |
 | `CRON_SECRET` | random string; Vercel Cron sends it as a Bearer token |
 | `SITE_URL` | optional, defaults to https://nhcart.goodbotai.tech (set on Production + Preview) |
