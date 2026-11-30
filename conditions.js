@@ -51,7 +51,7 @@
     if (/\bclearance\b/i.test(all)) labels.push({ type: 'was', text: 'Clearance (as stated)' });
     if (/participating|restrictions apply/i.test(all) && !labels.some(l => l.type === 'must' || l.type === 'spend')) labels.push({ type: 'fine', text: 'Participating items only' });
     if (/not available (in|at)|select (stores|locations)|available only (in|at)/i.test(all)) labels.push({ type: 'fine', text: 'Select stores only' });
-    if (d.store === "Sam's Club") labels.push({ type: 'member', text: 'Membership required' });
+    if (d.store === "Sam's Club" || d.store === 'Costco') labels.push({ type: 'member', text: 'Membership required' });
     if (!labels.length) return null;
     const each = kind === 'multi' && n ? n2(price / n) : null;
     if (regular != null && !(regular > (each || price))) { regular = null; regular_basis = null; } // a "regular" price not above the deal price is not trustworthy

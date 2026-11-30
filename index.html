@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="NH Cart"><meta name="description" content="NH Cart: New Hampshire grocery flyer deals, meals and a store-by-store trip list. Flyers currently sourced for the Concord, NH area (03301).">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <title>NH Cart · New Hampshire grocery deals, meals & trip list</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="NH Cart"><meta property="og:title" content="NH Cart · New Hampshire grocery deals"><meta property="og:description" content="Compare this week's flyer prices at Market Basket, Hannaford, Aldi, Shaw's, Sam's Club and Walmart, plan meals and shop store by store. Flyers currently sourced for the Concord, NH area (03301)."><meta property="og:image" content="https://concord-deals.vercel.app/icons/icon-512.png"><meta name="twitter:card" content="summary"><meta name="application-name" content="NH Cart">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NH Cart"><meta property="og:title" content="NH Cart · New Hampshire grocery deals"><meta property="og:description" content="Compare this week's flyer prices at Market Basket, Hannaford, Aldi, Shaw's, Sam's Club, Walmart, Target, Costco, Dollar General and Concord Food Co-op, plan meals and shop store by store. Flyers currently sourced for the Concord, NH area (03301)."><meta property="og:image" content="https://concord-deals.vercel.app/icons/icon-512.png"><meta name="twitter:card" content="summary"><meta name="application-name" content="NH Cart">
 <style>
 :root{--bg:#f3f5f4;--surface:#fff;--surface-2:#f7f9f8;--line:#e3e8e6;--text:#0f1a16;--muted:#56645f;--faint:#66736e;
 --accent:#0f7a43;--accent-ink:#fff;--accent-soft:#e6f5ec;--accent-line:#9fd8b6;--warn:#9a5b00;--warn-soft:#fff4dc;--bad:#b42318;--bad-soft:#fdecea;
@@ -150,7 +150,7 @@ details.paste{margin-top:10px;font-size:14px}details.paste summary{cursor:pointe
 </style></head><body>
 <header><div class="wrap"><div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 24h11l10 36h40l8-26H30"/></g><g fill="currentColor"><circle cx="42" cy="77" r="7"/><circle cx="70" cy="77" r="7"/></g></svg></div><div><h1 class="wm">NH <span>Cart</span></h1><p id="sub">New Hampshire grocery deals · flyers for Concord area (03301)</p></div><button id="install" hidden>Install app</button></div><div id="pwabars"></div></div></header>
 <main class="wrap">
-<div class="chipwrap" id="chipwrap"><div id="stores" class="chips" role="list" aria-label="Stores"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div><div class="chiphint"><span>6 stores · tap one for flyer details</span><span class="sw" aria-hidden="true">swipe for more →</span></div>
+<div class="chipwrap" id="chipwrap"><div id="stores" class="chips" role="list" aria-label="Stores"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div><div class="chiphint"><span id="storecount">Stores · tap one for flyer details</span><span class="sw" aria-hidden="true">swipe for more →</span></div>
 <div id="detail" hidden></div>
 <div class="condbar"><label><input type="checkbox" id="incc"> Include coupons &amp; bundles in prices</label><span id="condnote"></span></div>
 <div class="tabs" role="tablist" aria-label="View"><button role="tab" id="tab-list" aria-selected="true">Shopping list</button><button role="tab" id="tab-meals" aria-selected="false">Meals</button><button role="tab" id="tab-trip" aria-selected="false">Trip</button></div>
@@ -170,7 +170,7 @@ details.paste{margin-top:10px;font-size:14px}details.paste summary{cursor:pointe
 <div id="tripview" hidden></div>
 <div id="mealsview" hidden aria-live="polite"><div class="card empty" aria-busy="true">Loading meals…</div></div>
 <p class="note" id="privacy">🔒 Privacy: no cookies, aggregate analytics only. Your lists stay on your device.</p>
-<p class="note">NH Cart covers New Hampshire grocery chains; flyers are currently sourced for the Concord, NH area (03301), so prices may differ at other locations. Stores: Market Basket, Hannaford, Aldi, Shaw's, Sam's Club, Walmart. Costco coming next. Flyer prices compare different brands/sizes; check the flyer before you buy.</p>
+<p class="note">NH Cart covers New Hampshire grocery chains; flyers are currently sourced for the Concord, NH area (03301), so prices may differ at other locations. Stores: Market Basket, Hannaford, Aldi, Shaw's, Sam's Club, Walmart, Target, Costco (nearest warehouse is Nashua), Dollar General and Concord Food Co-op (Co+op Deals regional flyer; some items may not be carried in Concord). Flyer prices compare different brands/sizes; check the flyer before you buy.</p>
 </main>
 <div class="dock"><div class="in"><button id="edit" aria-label="Edit list" title="Edit list">✎</button><button id="go">Compare prices</button></div></div>
 <div class="dock" id="mdock"><div class="in"><label class="ptog"><input type="checkbox" id="mpantry"> Include pantry staples (salt, oil…)</label><div class="r"><button id="mclear">Clear</button><button id="madd">Add meals to list</button></div></div></div>
@@ -182,7 +182,7 @@ const $=id=>document.getElementById(id);
 const track=(name,data)=>{try{window.va&&window.va('event',data?{name,data}:{name})}catch(e){}};let LASTTAB=null;if(localStorage.getItem('cd_an_n')==null)localStorage.setItem('cd_an_n',String((localStorage.getItem('cd_list')||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).length));let DATA=null;
 const fmt=s=>s?new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/New_York'}):'';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const BRAND={'Market Basket':['MB','#1d7a3e'],'Hannaford':['H','#c8102e'],'Aldi':['A','#00205b'],"Shaw's":['S','#d6001c'],"Sam's Club":['SC','#0067a0'],'Walmart':['W','#0071ce']};
+const BRAND={'Market Basket':['MB','#1d7a3e'],'Hannaford':['H','#c8102e'],'Aldi':['A','#00205b'],"Shaw's":['S','#d6001c'],"Sam's Club":['SC','#0067a0'],'Walmart':['W','#0071ce'],'Target':['T','#cc0000'],'Costco':['C','#005daa'],'Dollar General':['DG','#a07800'],'Concord Food Co-op':['CO','#4a7c2a']};
 const mono=s=>{const b=BRAND[s]||[s[0],'#555'];return `<span class="mono" style="--b:${b[1]}" aria-hidden="true">${b[0]}</span>`};
 const ts=d=>new Date(d.fetched_at||DATA.fetched_at).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 $('list').value=localStorage.getItem('cd_list')||'milk\neggs\nchicken\nbananas';
@@ -211,7 +211,7 @@ const provHtml=d=>`<span class="tag">${esc(d.source||'flyer')}</span>${expPill(d
 function dealRow(s,d,hero,q){
   return `<div class="card2"><div class="main">${hero?'<span class="badge">★ Cheapest</span>':''}<div class="ptop"${hero?' style="margin-top:6px"':''}><span class="price">${esc(d.price_text)}</span>${unitHtml(d)}</div>
 <div class="sline">${mono(s)}<span>${esc(s)}</span></div><div class="prod">${esc(d.item)}</div><div class="pmeta">${provHtml(d)}</div>
-${d.flag?`<div class="warn"><span>⚠️</span><span>${esc(d.flag)}</span></div>`:''}${alcHtml(d)}<div class="acts">${q!=null&&d.flipp_item_id?pinBtn(d,q):''}${repLink(d)}</div></div>${thumb(d)}</div>`}
+${d.flag?`<div class="warn"><span>⚠️</span><span>${esc(d.flag)}</span></div>`:''}${d.availability?`<div class="warn"><span>ℹ️</span><span>${esc(d.availability)}</span></div>`:''}${alcHtml(d)}<div class="acts">${q!=null&&d.flipp_item_id?pinBtn(d,q):''}${repLink(d)}</div></div>${thumb(d)}</div>`}
 function mini(d,cls='mini'){return `<div class="${cls}">${thumb(d)}<div><b class="price">${esc(d.price_text)}</b> ${unitHtml(d)}<div class="it">${esc(d.item)}</div><div style="color:var(--muted)">${mono(d.store)} ${esc(d.store)} ${expPill(d)}</div><div class="pmeta" style="margin-top:2px">fetched ${ts(d)} ET · ${srcLink(d)}</div></div></div>`}
 /*bw*/
 // ---- Beer & Wine ----
@@ -292,7 +292,7 @@ fetch('/api/deals').then(r=>{OFFLINE=r.headers.get('X-CD-Cache')==='offline';if(
   $('stores').innerHTML=Object.entries(d.stores).map(([k,v])=>v.status==='ok'
     ?`<button class="chip" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">✓ ${v.count} ${v.source==='web'?'web prices':'deals · '+fmt(v.valid_from)+'–'+fmt(v.valid_to)} · <span class="tag">${esc(v.source)}</span>${v.web_status?' · web '+esc(v.web_status):''}</span></span></button>`
     :`<button class="chip bad" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">⚠️ unavailable${v.reason?' ('+esc(v.reason)+')':''}</span></span></button>`).join('');
-  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,b));chipEnd();
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,b));chipEnd();$('storecount').textContent=`${Object.keys(d.stores).length} stores · tap one for flyer details`;
   render();route()}).catch(()=>{$('stores').innerHTML='';$('out').innerHTML='<div class="card err wide">⚠️ Could not load flyers — all stores unavailable. Check your connection and reload.</div>'});
 
 // ---- conditional prices: default ranks on the regular (non-conditional) price; toggle stored on this device ----
