@@ -151,14 +151,23 @@ details.paste{margin-top:10px;font-size:14px}details.paste summary{cursor:pointe
 #flyerStatus strong{font-size:18px;display:block;letter-spacing:-.4px}#flyerStatus small{color:var(--muted);display:block;font-size:13px}
 #flyerStatus a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px;margin-right:14px;font-weight:650}
 #flyerStatus summary{cursor:pointer;padding:8px 0}#flyerStatus summary:focus-visible{outline:2px solid var(--accent)}
+
+.trip :is(#flyerStatus,#chipwrap,.chiphint,#detail,.condbar,#sub,main>.note){display:none!important}
+.trip .tabs,#tripview{max-width:690px;margin:0 auto 12px}.trip header{position:static}.trip main{padding-top:12px}.trip .top{padding-block:11px}
+#tripview :is(input,select,button){font-family:inherit;cursor:pointer}.tripModes,.runfoot,.runtools,.aisle h2,#quickform,.pick,.rowmenu>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tripModes{margin:4px 0 12px;border-bottom:1px solid var(--line)}.tripModes button,.runtools button,.rowmenu button,.putback button{background:none;color:var(--muted);border:0;min-height:44px;font-size:14px;font-weight:600;flex:1}.tripModes button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.runhead{background:#104838;color:white;border-radius:19px;padding:18px 19px 5px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px}.runhead span{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#bcdecf}.runhead select{display:block;background:transparent;color:white;border:0;font-weight:650;font-size:clamp(18px,5vw,24px);max-width:100%;height:44px;letter-spacing:-.5px;margin-left:-4px}.runhead option{color:black;background:white}.tally{align-self:center;font-size:14px}.tally b{font-size:27px;letter-spacing:-1px}.runhead progress,.runfoot{grid-column:1/-1;width:100%}.runhead progress{appearance:none;height:6px;border:none;border-radius:5px;overflow:hidden;background:#427262}.runhead progress::-webkit-progress-bar{background:#427262}.runhead progress::-webkit-progress-value{background:#9be9ab}.runfoot{color:#def3ea;font-size:14px}.runfoot button{color:white;background:none;border:0;font-size:14px;min-height:44px;font-weight:600}
+#quickform{margin:12px 0;gap:6px}#quickform>*,.rowmenu select{min-width:0;color:var(--text);background:var(--surface);border:1px solid var(--line);padding:0 10px;border-radius:11px;height:45px;font-size:16px}#quick{flex:1;width:0}#quickform button{color:var(--accent-ink);background:var(--accent);font-weight:600}#quickform select{width:32%;max-width:140px;font-size:14px}
+.aisle{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;scroll-margin-top:14px}.aisle h2{font-size:17px;font-weight:700;text-transform:none;letter-spacing:-.35px;color:var(--text);padding:14px 16px;margin:0;background:var(--surface-2)}.aisle h2 span{color:var(--accent);font-size:13px;letter-spacing:0}.pick{flex-wrap:wrap;gap:0;border-top:1px solid var(--line)}.pick label{display:flex;align-items:center;gap:13px;flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px;font-weight:500;letter-spacing:-.2px;cursor:pointer;min-height:55px;padding:9px 0 9px 16px}.pick small{display:block;color:var(--muted);font-size:13px}.pick input[type=checkbox]{appearance:none;flex:none;width:24px;height:24px;border:1.7px solid var(--faint);border-radius:50%;margin:0;display:grid;place-content:center}.pick input:checked{background:var(--accent);border-color:var(--accent)}.pick input:checked:after{content:'✓';color:var(--accent-ink);font-size:17px}.pick input:checked+span{text-decoration:line-through;color:var(--muted)}.rowmenu summary{width:48px;text-align:center;line-height:48px;list-style:none;cursor:pointer;color:var(--muted);letter-spacing:1px}.rowmenu summary::-webkit-details-marker{display:none}.rowmenu[open]{width:100%}.rowmenu[open] summary{margin-left:auto}.rowmenu>div{padding:0 14px 12px;flex-wrap:wrap}.rowmenu p{width:100%}.putback{padding:14px}.putback button{display:block}.trip .note{line-height:1.5}.tripModes button:focus-visible,.pick input:focus-visible{outline:3px solid var(--accent)}
+@media print{.tripModes,#quickform,.rowmenu,.runtools,.runfoot button,.putback{display:none!important}.runhead,.runhead select{color:black;background:white}.pick{break-inside:avoid}}
 </style></head><body>
 <header><div class="wrap"><div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 24h11l10 36h40l8-26H30"/></g><g fill="currentColor"><circle cx="42" cy="77" r="7"/><circle cx="70" cy="77" r="7"/></g></svg></div><div><h1 class="wm">NH <span>Cart</span></h1><p id="sub">New Hampshire grocery deals · flyers for Concord area (03301)</p></div><button id="install" hidden>Install app</button></div><div id="pwabars"></div></div></header>
 <main class="wrap">
+<div class="tabs" role="tablist" aria-label="View"><button role="tab" id="tab-list" aria-selected="true">Shopping list</button><button role="tab" id="tab-meals" aria-selected="false">Meals</button><button role="tab" id="tab-trip" aria-selected="false">Trip</button></div>
 <section id="flyerStatus" aria-live="polite" hidden></section>
 <div class="chipwrap" id="chipwrap"><div id="stores" class="chips" role="list" aria-label="Stores"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div><div class="chiphint"><span id="storecount">Stores · tap one for flyer details</span><span class="sw" aria-hidden="true">swipe for more →</span></div>
 <div id="detail" hidden></div>
 <div class="condbar"><label><input type="checkbox" id="incc"> Include coupons &amp; bundles in prices</label><span id="condnote"></span></div>
-<div class="tabs" role="tablist" aria-label="View"><button role="tab" id="tab-list" aria-selected="true">Shopping list</button><button role="tab" id="tab-meals" aria-selected="false">Meals</button><button role="tab" id="tab-trip" aria-selected="false">Trip</button></div>
 <div id="listview"><div class="lcol">
 <section class="card editor"><label for="list">Your shopping list <span>one per line or commas</span></label>
 <textarea id="list" placeholder="milk&#10;eggs&#10;chicken, bananas" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
@@ -190,7 +199,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const BRAND={'Market Basket':['MB','#1d7a3e'],'Hannaford':['H','#c8102e'],'Aldi':['A','#00205b'],"Shaw's":['S','#d6001c'],"Sam's Club":['SC','#0067a0'],'Walmart':['W','#0071ce'],'Target':['T','#cc0000'],'Costco':['C','#005daa'],'Dollar General':['DG','#a07800'],'Concord Food Co-op':['CO','#4a7c2a']};
 const mono=s=>{const b=BRAND[s]||[s[0],'#555'];return `<span class="mono" style="--b:${b[1]}" aria-hidden="true">${b[0]}</span>`};
 const ts=d=>new Date(d.fetched_at||DATA.fetched_at).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-$('list').value=localStorage.getItem('cd_list')||'milk\neggs\nchicken\nbananas';
+$('list').value=localStorage.getItem('cd_list')??'milk\neggs\nchicken\nbananas';
 let _t;$('list').addEventListener('input',()=>{localStorage.setItem('cd_list',$('list').value);clearTimeout(_t);_t=setTimeout(render,400)});
 const MAILTO='nhcart@mail.grokbot.com';
 const etDay=d=>new Date(new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'})+'T00:00:00');
@@ -302,7 +311,7 @@ fetch('/api/deals').then(r=>{OFFLINE=r.headers.get('X-CD-Cache')==='offline';if(
     ?`<button class="chip" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">✓ ${v.count} ${v.source==='web'?'web prices':'deals · '+fmt(v.valid_from)+'–'+fmt(v.valid_to)} · <span class="tag">${esc(v.source)}</span>${v.from_snapshot?' · saved flyer':''}</span></span></button>`
     :`<button class="chip bad" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">No current flyer</span></span></button>`).join('');
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,b));chipEnd();$('storecount').textContent=`${Object.keys(d.stores).length} stores · tap one for flyer details`;
-  render();route()}).catch(()=>{$('stores').innerHTML='';$('out').innerHTML='<div class="card err wide">⚠️ Could not load flyers — all stores unavailable. Check your connection and reload.</div>'});
+  const draft=$('quick')?.value;render();route();if(draft&&$('quick'))$('quick').value=draft}).catch(()=>{$('stores').innerHTML='';$('out').innerHTML='<div class="card err wide">⚠️ Could not load flyers — all stores unavailable. Check your connection and reload.</div>'});
 
 // ---- conditional prices: default ranks on the regular (non-conditional) price; toggle stored on this device ----
 const perItem=d=>d.cond&&d.cond.each!=null?Object.assign({},d,{price_text:'$'+d.cond.each.toFixed(2)+' ea',unit:null,flag:null}):d;// conditional-only rows: multi-buys show the per-item price; the 'N for $X' chip says the condition
@@ -353,7 +362,7 @@ function route(){const h=location.hash.slice(1),meals=h==='meals'||h.startsWith(
   $('tab-list').setAttribute('aria-selected',!meals);$('tab-meals').setAttribute('aria-selected',meals);
   if(!meals)return;loadMeals().then(()=>{if(!MEALS)computeMeals();h.startsWith('meal-')?mealDetail(mealIdx(decodeURIComponent(h.slice(5)))):mealList()}).catch(()=>{$('mealsview').innerHTML='<div class="card err">⚠️ Could not load recipes.</div>'})}
 $('tab-list').onclick=()=>{history.replaceState(null,'',location.pathname);route()};$('tab-meals').onclick=()=>{location.hash='meals'};
-window.addEventListener('hashchange',route);addEventListener('beforeprint',()=>{if(location.hash==='#trip')track('print_trip')});$('tab-trip').onclick=()=>{location.hash='trip'};
+window.addEventListener('hashchange',route);addEventListener('beforeprint',()=>{if(location.hash==='#trip')track('print_trip')});$('tab-trip').onclick=()=>{location.hash='trip';window.scrollTo(0,0)};
 
 // ---- meal multi-select -> shopping list ----
 let SEL=new Set(JSON.parse(localStorage.getItem('cd_meal_sel')||'[]').filter(Boolean));
@@ -380,7 +389,7 @@ function pinBtn(d,q){const on=getPins().some(p=>p.id===pinKey(d));return `<butto
 function wirePins(root){root.querySelectorAll('.pin').forEach(b=>b.onclick=()=>{let P=getPins();const id=b.dataset.pid,i=P.findIndex(p=>p.id===id);
   if(i>=0)P.splice(i,1);else{const d=DATA.deals.find(x=>pinKey(x)===id);if(!d)return;P.push({id,store:d.store,item:d.item,q:b.dataset.q})}
   localStorage.setItem('cd_pins',JSON.stringify(P));const on=i<0;if(on)track('add_to_list',{source:'deal',count:1});b.setAttribute('aria-pressed',on);b.textContent=on?'✓ On trip list':'＋ add to list';if(on)toast(`Pinned to ${d0(id).store} on your trip list`)})}
-const d0=id=>DATA.deals.find(x=>pinKey(x)===id)||{};
+const d0=id=>DATA?.deals.find(x=>pinKey(x)===id)||{};
 const CATS=[['Produce',/\b(apple|grape|banana|lemon|lime|orange|avocado|tomato|potato|onion|garlic|pepper|broccoli|carrot|celery|lettuce|cabbage|cucumber|squash|mushroom|berr|spinach|bean(s)? green|green bean|herb|cilantro|parsley|fruit|salad|kale|corn on)/],
  ['Bakery',/\b(bread|bun|roll|bagel|tortilla|muffin|croissant|pita|cake|pie)/],['Deli',/\b(deli|provolone|ham\b|ham steak|rotisserie|salami|turkey breast|swiss|american cheese|hummus)/],
  ['Meat & seafood',/\b(chicken|beef|steak|pork|sausage|bacon|chorizo|turkey|lamb|salmon|cod|haddock|shrimp|fish|swordfish|tuna steak|roast|wing|thigh|picnic|belly|meat)/],
@@ -388,13 +397,13 @@ const CATS=[['Produce',/\b(apple|grape|banana|lemon|lime|orange|avocado|tomato|p
  ['Household',/\b(paper|towel|tissue|detergent|soap|trash|bag|foil|wrap|clean|dish|laundry|diaper|shampoo|toothpaste|downy|tide)/],
  ['Dairy & eggs',/\b(milk|egg|cheese|butter|yogurt|cream|ricotta|feta|parmesan|sour cream)/],['Frozen',/\b(frozen|ice cream|waffle|pizza)/]];
 const CORDER=CATS.map(c=>c[0]).concat('Beer & Wine','Other');
-function cat(n){if(window.Alcohol&&Alcohol.classify(n))return 'Beer & Wine';n=String(n).toLowerCase();if(/\bcanned\b|\btuna\b/.test(n))return 'Pantry';if(/\b(milk|eggs?|cheese|butter|yogurt|ricotta|feta|parmesan)\b/.test(n))return 'Dairy & eggs';
+function cat(n){if(window.Alcohol&&Alcohol.classify(n))return 'Beer & Wine';n=String(n).toLowerCase();if(/\b(frozen|ice cream)\b/.test(n))return 'Frozen';if(/\b(peanut butter|apple sauce|tomato sauce|black pepper|pasta sauce|chicken broth)\b/.test(n))return 'Pantry';if(/\b(blueberr|strawberr|raspberr|blackberr|pear\b|pears\b|melon|watermelon|peach|plum|mango|asparagus|zucchini|cauliflower|radish|beet|sweet potato|pineapple|kiwi|scallion|cherr|brussels sprout|arugula|romaine|snap pea)/.test(n))return 'Produce';if(/\bcanned\b|\btuna\b/.test(n))return 'Pantry';if(/\b(milk|eggs?|cheese|butter|yogurt|ricotta|feta|parmesan)\b/.test(n))return 'Dairy & eggs';
   if(/\bfrozen\b/.test(n))return 'Frozen';for(const[c,re]of CATS)if(re.test(n))return c;return 'Other'}
 const uFam=u=>u==='lb'||u==='oz'?['lb',u==='oz'?1/16:1]:u==='each'||u==='dozen'?['each',u==='dozen'?12:1]:[u,1];
 function sumQ(qs){const m={};for(const q of qs){const[f,k]=uFam(q.unit);m[f]=(m[f]||0)+q.qty*k}return Object.entries(m).map(([unit,qty])=>unit==='lb'&&qty<1?{qty:Math.round(qty*1600)/100,unit:'oz'}:{qty:Math.round(qty*100)/100,unit})}
 const qTxt=qs=>qs.map(q=>`${+q.qty.toFixed(2)} ${q.unit}`).join(' + ');
 const tok=n=>DealMatch.toks(n);
-function pinMatches(name,p){const d=d0(p.id);if(!d.item)return false;const t=tok(d.item),q=tok(name);return normI(p.q)===normI(name)||(q.length&&q.every(w=>t.includes(w)))}
+function pinMatches(name,p){const d=d0(p.id);if(!d.item)return !!p.q&&normI(p.q)===normI(name);const t=tok(d.item),q=tok(name);return normI(p.q)===normI(name)||(q.length&&q.every(w=>t.includes(w)))}
 function estFor(name,qs){if(!EST)return null;const t=tok(name);let best=null;for(const[k,e]of Object.entries(EST.estimates)){const kt=tok(k);if(kt.every(w=>t.includes(w))&&(!best||kt.length>best[1]))best=[e,kt.length,k]}
   if(!best)return null;const e=best[0];const q=qs.length===1?qs[0]:null;let c=null;if(q){const r=Meals.estimateFor({qty:q.qty,unit:q.unit,est:best[2]},EST);if(r)c=r.cost}return{e,cost:c}}
 function priceLine(L){// returns {store,deal,cost,kind:'sale'|'est'|'unknown',note}
@@ -408,15 +417,15 @@ function priceLine(L){// returns {store,deal,cost,kind:'sale'|'est'|'unknown',no
   if(best)return{store:best.d.store,deal:best.d,...best.c,kind:'sale',alt:cand};
   const e=estFor(L.name,qs);if(e)return{store:null,kind:'est',est:e.e,cost:e.cost,share:e.cost==null?`$${e.e.value.toFixed(2)}/${e.e.unit} U.S. avg · qty not set, not in total`:`${qTxt(qs)} at BLS avg $${e.e.value.toFixed(2)}/${e.e.unit}`};
   return{store:null,kind:'unknown',cost:null}}
-function buildTrip(){const names=$('list').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean),META=getMeta(),pins=getPins(),used=new Set(),seen=new Set(),L=[];
+function buildTrip(simple=false){const names=$('list').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean),META=getMeta(),pins=getPins(),used=new Set(),seen=new Set(),L=[];
   for(const n of names){const k=normI(n);if(seen.has(k))continue;seen.add(k);const m=META[k]||{for:[],q:[]};
     const p=pins.find(p=>!used.has(p.id)&&pinMatches(n,p));if(p)used.add(p.id);
     const qs=sumQ(m.q||[]);let showQ=qTxt(qs);if(p){const d=d0(p.id),one=qs.length===1?qs[0]:null,comp=one&&d.item&&Meals.costFor(one,d);showQ=qs.length?(comp?`${showQ} (recipes, pinned deal covers it)`:`${showQ} (recipes) + 1 × ${d.unit||'item'} (pinned)`):`1 × ${d.unit||'item'} (pinned)`}
     L.push({key:k,name:n,qs,showQ,for:m.for||[],pin:p})}
   for(const p of pins)if(!used.has(p.id)){const d=d0(p.id);L.push({key:'pin:'+p.id,name:d.item||p.item,qs:[],showQ:`1 × ${d.unit||'item'} (pinned)`,for:[],pin:p})}
-  for(const l of L){Object.assign(l,{P:priceLine(l)});l.cat=cat(l.pin?(l.name+' '+(d0(l.pin.id).item||'')):l.name)}
+  for(const l of L){if(!simple)l.P=priceLine(l);l.cat=cat(l.pin?(l.name+' '+(d0(l.pin.id).item||'')):l.name)}
   return L}
-const CK=()=>LS('cd_trip_done',{}),OW=()=>LS('cd_trip_owned',{});
+const CK=()=>Object.assign(Object.create(null),LS('cd_trip_done',{})),OW=()=>Object.assign(Object.create(null),LS('cd_trip_owned',{}));
 const money=n=>'$'+n.toFixed(2);
 function tripLine(l,done,owned){const P=l.P,d=P.deal;const tag=P.kind==='sale'?`<span class="tag sale">sale</span>`:P.kind==='est'?`<span class="tag est">est. regular</span>`:`<span class="tag unk">price unknown</span>`;
   const price=P.cost!=null?`<b>${money(P.cost)}</b>`:'';
@@ -425,10 +434,48 @@ function tripLine(l,done,owned){const P=l.P,d=P.deal;const tag=P.kind==='sale'?`
   <div class="tn">${esc(l.name)}</div>${l.showQ?`<div class="tq">${esc(l.showQ)}</div>`:''}${l.for.length?`<div class="tfor">for: ${esc(l.for.join(', '))}</div>`:''}
   <div class="tp">${price}${tag}${d?`<span>${esc(d.price_text)}${d.unit&&!d.flag?' / '+esc(d.unit):''}</span>`:''}${P.pinned?'<span class="tag">📌 pinned</span>':''}${P.warn?'<span title="unit unconfirmed">⚠️ unit unconfirmed</span>':''}</div>${d?condHtml(d):''}
   ${d?`<div class="tq">${esc(d.item)}</div>`:''}${P.share?`<div class="tq">${esc(P.share)}</div>`:''}<div class="tact">${src}<button class="tbtn" data-own="${esc(l.key)}">${owned?'↩ Need it':'Have it / skip'}</button></div></div></div>`}
-function renderTrip(){const v=$('tripview');if(!DATA){v.innerHTML='<div class="card empty" aria-busy="true">Loading this week\'s flyers…</div>';return}
+const tripStores=['Market Basket','Hannaford','Aldi',"Shaw's",'Walmart','Target',"Sam's Club",'Costco','Dollar General','Concord Food Co-op'];
+const tripModes=split=>`<div class="tripModes"><button id="oneTrip" aria-pressed="${!split}">One store</button><button id="splitTrip" aria-pressed="${split}">Split by deals</button></div>`;
+function wireModes(){for(const id of ['oneTrip','splitTrip'])$(id).onclick=()=>{localStorage.setItem('cd_trip_mode',id);renderTrip();window.scrollTo(0,0)}}
+function singleTrip(v,L,done,own){
+ const store=localStorage.getItem('cd_destination')||'',leftOnly=localStorage.getItem('cd_remaining')==='1',moveKey='cd_departments:'+store,moves=new Map(LS(moveKey,[]));
+ const list=L.filter(l=>!own[l.key]),skipped=L.filter(l=>own[l.key]),left=list.filter(l=>!done[l.key]);
+ const groups=CORDER.map(c=>[c,list.filter(l=>(moves.get(l.key)||l.cat)===c)]).filter(([,ls])=>ls.length);
+ const amount=l=>l.showQ.replace(' (recipes, pinned deal covers it)','').replace(' (pinned)','');
+ const row=l=>`<article class="pick"><label><input type="checkbox" data-check="${esc(l.key)}" ${done[l.key]?'checked':''}><span>${esc(l.name)}${amount(l)?`<small>${esc(amount(l))}</small>`:''}${l.pin&&l.pin.item!==l.name?`<small>Saved: ${esc(l.pin.item)}</small>`:''}</span></label>
+ <details class="rowmenu"><summary aria-label="Options for ${esc(l.name)}">•••</summary><div>${l.for.length?`<p>For ${esc(l.for.join(', '))}</p>`:''}<select aria-label="Department for ${esc(l.name)}" data-move="${esc(l.key)}">${CORDER.map(c=>`<option ${c===(moves.get(l.key)||l.cat)?'selected':''}>${esc(c)}</option>`).join('')}</select><button data-skip="${esc(l.key)}">Already have it</button></div></details></article>`;
+ const counts=ls=>ls.filter(l=>!done[l.key]).length;
+ const opts=tripStores.map(s=>`<option ${s===store?'selected':''}>${esc(s)}</option>`).join('');
+ const visible=groups.filter(([,ls])=>!leftOnly||counts(ls));
+ v.innerHTML=tripModes(false)+`<section class="runhead"><div><span>SHOPPING AT</span><select id="destination" aria-label="Shopping at"><option value="">Any store</option>${opts}</select></div><div class="tally" aria-live="polite"><b>${left.length}</b> left</div>
+ <progress aria-label="Items picked up" max="${list.length||1}" value="${list.length-left.length}"></progress><div class="runfoot">${list.length-left.length} of ${list.length} in cart<button id="remaining" aria-pressed="${leftOnly}">${leftOnly?'Show all':'Hide checked'}</button></div></section>
+ <form id="quickform"><input id="quick" placeholder="Add an item…" aria-label="Add an item" autocomplete="off" required><button>Add</button><select id="jump" aria-label="Jump to department"><option value="">Jump to…</option>${visible.map(([c],i)=>`<option value="section${i}">${esc(c)}</option>`).join('')}</select></form>
+ ${!L.length?'<p>Type your first item above or add ingredients from Meals.</p>':!left.length?'<p role="status">Nothing left to pick up.</p>':''}
+ ${visible.map(([c,ls],i)=>`<section id="section${i}" class="aisle" data-category="${esc(c)}"><h2>${esc(c)}<span>${counts(ls)?counts(ls)+' left':'Complete'}</span></h2>${ls.filter(l=>!leftOnly||!done[l.key]).map(row).join('')}</section>`).join('')}
+ ${skipped.length?`<details class="putback"><summary>Already have · ${skipped.length}</summary>${skipped.map(l=>`<button data-skip="${esc(l.key)}">Restore ${esc(l.name)}</button>`).join('')}</details>`:''}
+ <div class="runtools"><button id="copyRun">Copy list</button><button id="printRun">Print</button><button id="resetRun">Uncheck all</button></div><p class="note">One store keeps your whole list together, even without a flyer. Choose Split by deals to compare prices.</p>`;
+ wireModes();
+ const redraw=()=>{const draft=$('quick').value;renderTrip();$('quick').value=draft};
+ $('destination').onchange=e=>{localStorage.setItem('cd_destination',e.target.value);redraw()};
+ $('remaining').onclick=()=>{localStorage.setItem('cd_remaining',leftOnly?'0':'1');redraw()};
+ $('jump').onchange=e=>{if(e.target.value)$(e.target.value).scrollIntoView();e.target.value=''};
+ $('quickform').onsubmit=e=>{e.preventDefault();const q=$('quick').value.trim();if(!q)return;const n=addToList(q.split(',').map(x=>x.trim()).filter(Boolean));$('quick').value='';redraw();toast(n?'Added to your list':'Already on your list')};
+ v.querySelectorAll('[data-check]').forEach((b,i)=>b.onchange=()=>{const k=b.dataset.check;if(b.checked)done[k]=1;else delete done[k];localStorage.setItem('cd_trip_done',JSON.stringify(done));redraw();const bs=v.querySelectorAll('[data-check]');(bs[i]||bs[bs.length-1]||$('remaining')).focus({preventScroll:true})});
+ v.querySelectorAll('[data-skip]').forEach(b=>b.onclick=()=>{const k=b.dataset.skip;if(own[k])delete own[k];else own[k]=1;localStorage.setItem('cd_trip_owned',JSON.stringify(own));redraw()});
+ v.querySelectorAll('[data-move]').forEach(b=>b.onchange=()=>{moves.set(b.dataset.move,b.value);localStorage.setItem(moveKey,JSON.stringify([...moves]));redraw();toast('Moved to '+b.value)});
+ $('resetRun').onclick=()=>{if(list.some(l=>done[l.key])&&confirm('Uncheck everything on this trip?')){for(const l of list)delete done[l.key];localStorage.setItem('cd_trip_done',JSON.stringify(done));redraw()}};
+ $('printRun').onclick=()=>window.print();
+ $('copyRun').onclick=async()=>{const t=[store||'Shopping list',...visible.map(([c,ls])=>[c,...ls.filter(l=>!leftOnly||!done[l.key]).map(l=>`[${done[l.key]?'x':' '}] ${l.name} ${amount(l)}`)].join('\n'))].join('\n\n');try{await navigator.clipboard.writeText(t);toast('List copied')}catch{toast('Copy unavailable')}};
+}
+function renderTrip(){const v=$('tripview');
+  if(localStorage.getItem('cd_trip_mode')!=='splitTrip'){
+    document.body.classList.remove('instore');return singleTrip(v,buildTrip(true),CK(),OW());
+  }
+  if(!DATA){v.innerHTML=tripModes(true)+'<p>Split pricing needs flyer data. Use One store to shop without prices.</p>';wireModes();return}
   if(!EST){loadMeals().then(renderTrip).catch(()=>{EST={estimates:{}};renderTrip()});return}
   const L=buildTrip(),done=CK(),own=OW();const instore=localStorage.getItem('cd_instore')==='1';document.body.classList.toggle('instore',instore);
-  if(!L.length){v.innerHTML=`<div class="card empty"><div class="big">🛒</div><b>Your trip list is empty</b><br>Add meals or deals, or tap a suggestion to start:${sugHtml()}</div>`;wireAddQ(v);return}
+
+  if(!L.length){v.innerHTML=tripModes(true)+`<div class="card empty"><div class="big">🛒</div><b>Your trip list is empty</b><br>Add meals or deals, or tap a suggestion to start:${sugHtml()}</div>`;wireModes();wireAddQ(v);return}
   const act=L.filter(l=>!own[l.key]),groups={};for(const l of act){const g=l.P.store||'__any';(groups[g]=groups[g]||[]).push(l)}
   const order=Object.keys(DATA.stores).filter(s=>groups[s]);
   let sale=0,est=0,partial=0;const sub={};for(const l of act){if(l.P.cost==null){partial++;continue}if(l.P.kind==='est')est+=l.P.cost;else{sale+=l.P.cost;sub[l.P.store]=(sub[l.P.store]||0)+l.P.cost}}
@@ -444,7 +491,7 @@ function renderTrip(){const v=$('tripview');if(!DATA){v.innerHTML='<div class="c
     for(const s of Object.keys(DATA.stores)){if(DATA.stores[s].status!=='ok')continue;let t=0,k=0;for(const l of priced){const ds=(l.P.alt||[]).filter(d=>d.store===s);let b=null;for(const d of ds){const one=l.qs.length===1?l.qs[0]:null;const c=one?Meals.costFor(one,d):null;const v=c?c.cost:(Meals.dealUnit(d)?.kind==='lb'?null:d.price);if(v!=null&&(b==null||v<b))b=v}if(b!=null){t+=b;k++}}rows.push([s,t,k])}
     rows.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);const split=priced.reduce((a,l)=>a+l.P.cost,0);
     h+=`<section class="card cmp-card"><div class="ihead"><h2 style="text-transform:none">One store vs split</h2></div><div class="cmp"><div class="bl"><span><b>Split (as above)</b> · ${priced.length} items</span><b>${money(split)}</b></div>${rows.filter(r=>r[2]).map(r=>`<div class="bl"><span class="mst" style="font-size:14px;color:var(--text)">${mono(r[0])}${esc(r[0])} only · ${r[2]}/${priced.length} items</span><b>${money(r[1])}</b></div>`).join('')}<div class="tq" style="margin-top:6px">Compares the ${priced.length} sale-priced items only. A store missing items would need a second stop anyway.</div></div></section>`}
-  v.innerHTML=h;
+  v.innerHTML=tripModes(true)+h;wireModes();
   v.querySelectorAll('.ck').forEach(b=>b.onclick=()=>{const k=b.closest('.tline').dataset.k,D=CK();D[k]?delete D[k]:D[k]=1;localStorage.setItem('cd_trip_done',JSON.stringify(D));renderTrip()});
   v.querySelectorAll('[data-own]').forEach(b=>b.onclick=()=>{const k=b.dataset.own,O=OW();O[k]?delete O[k]:O[k]=1;localStorage.setItem('cd_trip_owned',JSON.stringify(O));renderTrip()});
   $('tmode').onclick=()=>{localStorage.setItem('cd_instore',instore?'0':'1');renderTrip()};
@@ -508,4 +555,5 @@ $('pastego').onclick=()=>{if(!DATA)return;const names=cleanLines($('paste').valu
   $('pasteout').innerHTML=`Found ${names.length} item${names.length>1?'s':''}: <b>${hit.length} with a deal this week</b>${hit.length?' ('+esc(hit.slice(0,10).join(', '))+(hit.length>10?'…':'')+')':''}${miss.length?`, ${miss.length} without (${esc(miss.slice(0,8).join(', '))}${miss.length>8?'…':''})`:''}.<div class="erow"><button class="ebtn" id="pasteadd">＋ Add all ${names.length}</button>${hit.length&&miss.length?`<button class="ebtn" id="pastehit">＋ Add the ${hit.length} on sale</button>`:''}</div>`;
   $('pasteadd').onclick=()=>{const n=addToList(names);toast(`Added ${n} item${n===1?'':'s'}`)};if($('pastehit'))$('pastehit').onclick=()=>{const n=addToList(hit);toast(`Added ${n} item${n===1?'':'s'}`)}};
 $('addfav').onclick=()=>{const F=getFavs();if(!F.length){toast('Tap ☆ Watch on any item to save it');return}const n=addToList(F);toast(n?`Added ${n} watched item${n===1?'':'s'}`:'Watched items are already on your list')};
+if(location.hash==='#trip')route();
 </script></body></html>
