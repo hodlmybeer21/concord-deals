@@ -147,9 +147,14 @@ details.paste{margin-top:10px;font-size:14px}details.paste summary{cursor:pointe
  #out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}#out>.card{margin:14px 0 0}#out>.card.wide{grid-column:1/-1}
  #mealsview.mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}#mealsview.mlist>.note{grid-column:1/-1}#mealsview.mlist>.card{margin:14px 0 0}#tripview{max-width:760px;margin:0 auto}.chiphint .sw{display:none}}
 
+#flyerStatus{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0 14px;line-height:1.5;font-size:14px}
+#flyerStatus strong{font-size:18px;display:block;letter-spacing:-.4px}#flyerStatus small{color:var(--muted);display:block;font-size:13px}
+#flyerStatus a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px;margin-right:14px;font-weight:650}
+#flyerStatus summary{cursor:pointer;padding:8px 0}#flyerStatus summary:focus-visible{outline:2px solid var(--accent)}
 </style></head><body>
 <header><div class="wrap"><div class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 24h11l10 36h40l8-26H30"/></g><g fill="currentColor"><circle cx="42" cy="77" r="7"/><circle cx="70" cy="77" r="7"/></g></svg></div><div><h1 class="wm">NH <span>Cart</span></h1><p id="sub">New Hampshire grocery deals · flyers for Concord area (03301)</p></div><button id="install" hidden>Install app</button></div><div id="pwabars"></div></div></header>
 <main class="wrap">
+<section id="flyerStatus" aria-live="polite" hidden></section>
 <div class="chipwrap" id="chipwrap"><div id="stores" class="chips" role="list" aria-label="Stores"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div><div class="chiphint"><span id="storecount">Stores · tap one for flyer details</span><span class="sw" aria-hidden="true">swipe for more →</span></div>
 <div id="detail" hidden></div>
 <div class="condbar"><label><input type="checkbox" id="incc"> Include coupons &amp; bundles in prices</label><span id="condnote"></span></div>
@@ -209,7 +214,7 @@ const unitHtml0=d=>d.unit&&!d.flag?`<span class="unit" title="${esc(d.unit_sourc
 const unitHtml=d=>unitHtml0(d)+condHtml(d);
 const provHtml=d=>`<span class="tag">${esc(d.source||'flyer')}</span>${expPill(d)}<span>${d.source==='web'?'web price':fmt(d.valid_from)+'–'+fmt(d.valid_to)}</span><span>fetched ${ts(d)} ET</span>${srcLink(d)}`;
 function dealRow(s,d,hero,q){
-  return `<div class="card2"><div class="main">${hero?'<span class="badge">★ Cheapest</span>':''}<div class="ptop"${hero?' style="margin-top:6px"':''}><span class="price">${esc(d.price_text)}</span>${unitHtml(d)}</div>
+  return `<div class="card2"><div class="main">${hero?`<span class="badge">${d.flag||!d.unit?'Check size':hero===1?'One listing':'Lowest listed price'}</span>`:'' }<div class="ptop"${hero?' style="margin-top:6px"':''}><span class="price">${esc(d.price_text)}</span>${unitHtml(d)}</div>
 <div class="sline">${mono(s)}<span>${esc(s)}</span></div><div class="prod">${esc(d.item)}</div><div class="pmeta">${provHtml(d)}</div>
 ${d.flag?`<div class="warn"><span>⚠️</span><span>${esc(d.flag)}</span></div>`:''}${d.availability?`<div class="warn"><span>ℹ️</span><span>${esc(d.availability)}</span></div>`:''}${alcHtml(d)}<div class="acts">${q!=null&&d.flipp_item_id?pinBtn(d,q):''}${repLink(d)}</div></div>${thumb(d)}</div>`}
 function mini(d,cls='mini'){return `<div class="${cls}">${thumb(d)}<div><b class="price">${esc(d.price_text)}</b> ${unitHtml(d)}<div class="it">${esc(d.item)}</div><div style="color:var(--muted)">${mono(d.store)} ${esc(d.store)} ${expPill(d)}</div><div class="pmeta" style="margin-top:2px">fetched ${ts(d)} ET · ${srcLink(d)}</div></div></div>`}
@@ -237,7 +242,7 @@ function renderBW(){const el=$('bw');if(!DATA){el.hidden=true;return}const now=n
 // ---- favorites / watch, best-this-week, suggestions, related ----
 const getFavs=()=>LS('cd_favs',[]),setFavs=f=>{localStorage.setItem('cd_favs',JSON.stringify(f));renderWatch()};
 const STAPLES=['chicken breast','chicken thighs','ground beef','pork chops','bacon','sausage','salmon','shrimp','steak','ham','turkey','eggs','milk','butter','cheese','yogurt','cream cheese','bread','bagels','tortillas','pasta','rice','cereal','coffee','orange juice','apples','bananas','grapes','strawberries','potatoes','onions','tomatoes','broccoli','lettuce','carrots','peppers','squash','avocados','lemons','frozen vegetables','ice cream','pizza','chips','soda','water','paper towels','toilet paper','peanut butter','soup','beans'];
-let BEST=null,BCAT='All';const BX={butter:/peanut|almond|cashew|sunflower|apple butter|shea|cookie/i,coffee:/creamer|mate|cake/i,pasta:/canned|sauce/i,peppers:/cayenne|seasoning|ground|flakes/i,tomatoes:/diced|canned|sauce|paste|chilies/i,'peanut butter':/pringles|cups|granola/i,potatoes:/chips/i,chips:/protein/i,cereal:/bars?\b/i};
+let BEST=null,BCAT='All';const BX={cheese:/macaroni|\bmac\b|cracker|puff|pizza|sauce|dip|cream cheese/i,milk:/almond breeze|milk butter|milk soap/i,butter:/peanut|almond|cashew|sunflower|apple butter|shea|cookie/i,coffee:/creamer|mate|cake/i,pasta:/canned|sauce/i,peppers:/cayenne|seasoning|ground|flakes/i,tomatoes:/diced|canned|sauce|paste|chilies/i,'peanut butter':/pringles|cups|granola/i,potatoes:/chips/i,chips:/protein/i,cereal:/bars?\b/i};
 function bestDeals(){if(BEST)return BEST;BEST=[];const now=new Date();// strict: every query word is a whole word of the item AND the item falls in the same category (so "butter" ≠ butternut squash / shea butter)
   for(const q of STAPLES){const qt=DealMatch.toks(q),c=cat(q),by={};
     for(const d of DATA.deals){const st=DATA.stores[d.store];if(isAlcD(d))continue;if(!st||st.status!=='ok'||d.flag||!d.unit||new Date(d.valid_to||8.64e15)<now)continue;d._t=d._t||DealMatch.toks(d.item);
@@ -246,9 +251,9 @@ function bestDeals(){if(BEST)return BEST;BEST=[];const now=new Date();// strict:
   BEST.sort((a,b)=>b.n-a.n);return BEST}
 function renderBest(){const el=$('best');const B=bestDeals();if(!B.length){el.hidden=true;return}el.hidden=false;
   const cats=['All',...[...new Set(B.map(b=>b.c))].sort()];const list=B.filter(b=>BCAT==='All'||b.c===BCAT).slice(0,12);
-  el.innerHTML=`<div class="bh"><h2>Best this week</h2><span>cheapest flyer deal per item · ranked by how many stores have one</span></div>
+  el.innerHTML=`<div class="bh"><h2>Best this week</h2><span>Lowest listed prices, not price per unit</span></div>
   <div class="cats" role="group" aria-label="Filter by category">${cats.map(c=>`<button data-c="${esc(c)}" aria-pressed="${c===BCAT}">${esc(c)}</button>`).join('')}</div>
-  <div class="bl2">${list.map(b=>`<div class="bcard">${thumb(b.d)}<span class="why">“${esc(b.q)}”: cheapest of ${b.n} store${b.n>1?'s':''}</span><div><span class="price">${esc(b.d.price_text)}</span> ${unitHtml(b.d)}</div><div class="it">${esc(b.d.item)}</div><div class="sline" style="margin-top:0">${mono(b.d.store)}<span>${esc(b.d.store)}</span></div><div class="pmeta" style="margin-top:0">${provHtml(b.d)}</div><div class="acts" style="margin-top:2px"><button class="ebtn" data-addq="${esc(b.q)}">＋ Add “${esc(b.q)}”</button></div></div>`).join('')}</div>
+  <div class="bl2">${list.map(b=>`<div class="bcard">${thumb(b.d)}<span class="why">“${esc(b.q)}”: ${b.n>1?'lowest listing across '+b.n+' stores':'one store listed'}</span><div><span class="price">${esc(b.d.price_text)}</span> ${unitHtml(b.d)}</div><div class="it">${esc(b.d.item)}</div><div class="sline" style="margin-top:0">${mono(b.d.store)}<span>${esc(b.d.store)}</span></div><div class="pmeta" style="margin-top:0">${provHtml(b.d)}</div><div class="acts" style="margin-top:2px"><button class="ebtn" data-addq="${esc(b.q)}">＋ Add “${esc(b.q)}”</button></div></div>`).join('')}</div>
   <p class="note" style="margin:6px 16px 0">Different brands and sizes; no savings shown because flyers don't list regular prices.</p>`;
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{BCAT=b.dataset.c;renderBest()});wireAddQ(el)}
 function addToList(qs){const cur=$('list').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean),have=new Set(cur.map(x=>x.toLowerCase()));let n=0;for(const q of qs)if(!have.has(q.toLowerCase())){cur.push(q);have.add(q.toLowerCase());n++}
@@ -271,7 +276,7 @@ function render(){
     if(!m.best){const hm=DATA.hidden&&DealMatch.match(it,DATA.hidden);if(hm&&hm.best){html+=`<article class="card"><div class="ihead"><h2>${esc(it)}</h2><small>conditional deals only</small>${favBtn(it)}</div><div class="rows">${Object.values(hm.byStore).sort((a,b)=>a.price-b.price).map(d=>`<div class="row cond-low">${dealRow(d.store,perItem(d),false,it)}</div>`).join('')}</div></article>`;continue}none.push(it);continue}
     const n=stores.filter(s=>m.byStore[s]).length;
     html+=`<article class="card"><div class="ihead"><h2>${esc(it)}</h2><small>${n} of ${stores.length} stores</small>${favBtn(it)}</div>`;
-    html+=`<div class="hero">${dealRow(m.best.store,m.byStore[m.best.store],true,it)}</div><div class="rows">`;
+    html+=`<div class="hero">${dealRow(m.best.store,m.byStore[m.best.store],n,it)}</div><div class="rows">`;
     const rest=stores.filter(s=>s!==m.best.store&&m.byStore[s]&&DATA.stores[s].status==='ok').sort((a,b)=>m.byStore[a].price-m.byStore[b].price);
     for(const s of rest)html+=`<div class="row">${dealRow(s,m.byStore[s],false,it)}</div>`;
     if(DATA.hidden&&DATA.hidden.length){const hm=DealMatch.match(it,DATA.hidden);for(const d of Object.values(hm.byStore).sort((a,b)=>a.price-b.price))html+=`<div class="row cond-low">${dealRow(d.store,perItem(d),false,it)}</div>`}
@@ -288,10 +293,14 @@ function showDetail(k,btn){const v=DATA.stores[k],el=$('detail');const open=btn.
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-expanded','false'));if(open){el.hidden=true;return}
   btn.setAttribute('aria-expanded','true');el.hidden=false;
   el.innerHTML=`<div class="detail"><b>${esc(k)}</b> — ${v.status==='ok'?`<span class="tag">${esc(v.source)}</span> ${v.count} ${v.source==='web'?'web prices':'deals, '+fmt(v.valid_from)+'–'+fmt(v.valid_to)}${v.source_url?` · <a href="${esc(v.source_url)}" target="_blank" rel="noopener">flyer ↗</a>`:''}${v.web_status?`<br>Web: ${esc(v.web_status)}${v.web_reason?' — '+esc(v.web_reason):''}`:''}`:`unavailable${v.reason?' ('+esc(v.reason)+')':''}`}</div>`}
-fetch('/api/deals').then(r=>{OFFLINE=r.headers.get('X-CD-Cache')==='offline';if(!r.ok)throw 0;return r.json()}).then(d=>{DATA=d;DATA.raw=d.deals;RAWBY={};for(const x of d.raw)if(x.flipp_item_id)RAWBY[x.flipp_item_id]=x;applyMode();offlineBar();
-  $('stores').innerHTML=Object.entries(d.stores).map(([k,v])=>v.status==='ok'
-    ?`<button class="chip" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">✓ ${v.count} ${v.source==='web'?'web prices':'deals · '+fmt(v.valid_from)+'–'+fmt(v.valid_to)} · <span class="tag">${esc(v.source)}</span>${v.web_status?' · web '+esc(v.web_status):''}</span></span></button>`
-    :`<button class="chip bad" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">⚠️ unavailable${v.reason?' ('+esc(v.reason)+')':''}</span></span></button>`).join('');
+fetch('/api/deals').then(r=>{OFFLINE=r.headers.get('X-CD-Cache')==='offline';if(!r.ok)throw 0;return r.json()}).then(d=>{const now=Date.now();d.deals=d.deals.filter(x=>x.source==='web'||(Date.parse(x.valid_from)<=now&&now<=Date.parse(x.valid_to)));for(const [store,v] of Object.entries(d.stores))if(v.status==='ok'){v.count=d.deals.filter(x=>x.store===store).length;if(!v.count)d.stores[store]={status:'unavailable',reason:'No current offers'}}DATA=d;DATA.raw=d.deals;RAWBY={};for(const x of d.raw)if(x.flipp_item_id)RAWBY[x.flipp_item_id]=x;applyMode();offlineBar();
+  const shops=Object.entries(d.stores),missing=shops.filter(([,v])=>v.status!=='ok');
+  const direct={'Market Basket':'https://www.shopmarketbasket.com/weekly-flyer/','Hannaford':'https://www.hannaford.com/weekly-flyer','Walmart':'https://www.walmart.com/store/2055-concord-nh'};
+  const panel=$('flyerStatus');panel.hidden=false;
+  panel.innerHTML=`<strong>Concord · ${shops.length-missing.length} of ${shops.length} stores covered</strong><small>${OFFLINE?'Saved copy':'Flyer check'} · ${fmt(d.fetched_at)} · ${d.raw.length.toLocaleString('en-US')} listings</small>${missing.length?`<details open><summary>Not in this comparison</summary>${missing.map(([k])=>Object.hasOwn(direct,k)?`<a href="${direct[k]}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`:`<span>${esc(k)} · </span>`).join('')}</details>`:''}`;
+  $('stores').innerHTML=[...shops].sort((a,b)=>Number(b[1].status==='ok')-Number(a[1].status==='ok')).map(([k,v])=>v.status==='ok'
+    ?`<button class="chip" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">✓ ${v.count} ${v.source==='web'?'web prices':'deals · '+fmt(v.valid_from)+'–'+fmt(v.valid_to)} · <span class="tag">${esc(v.source)}</span>${v.from_snapshot?' · saved flyer':''}</span></span></button>`
+    :`<button class="chip bad" role="listitem" aria-expanded="false" data-k="${esc(k)}">${mono(k)}<span><b>${esc(k)}</b><span class="s">No current flyer</span></span></button>`).join('');
   document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>showDetail(b.dataset.k,b));chipEnd();$('storecount').textContent=`${Object.keys(d.stores).length} stores · tap one for flyer details`;
   render();route()}).catch(()=>{$('stores').innerHTML='';$('out').innerHTML='<div class="card err wide">⚠️ Could not load flyers — all stores unavailable. Check your connection and reload.</div>'});
 
