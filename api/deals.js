@@ -42,6 +42,8 @@ module.exports = Object.assign(async (req, res) => {
   out.stores['Aldi'] = { ...(out.stores['Aldi'] || {}), web_status: 'not used', web_reason: 'aldi.us has no server-rendered search page (404); flyer used' };
   out.stores["Shaw's"] = { ...(out.stores["Shaw's"] || {}), web_status: 'not used', web_reason: "shaws.com prices are client-rendered and store-specific; flyer used" };
   for (const [k, v] of Object.entries(out.stores)) if (v.status === 'ok' && !v.source) v.source = 'flyer';
+  const now=new Date();out.deals=out.deals.filter(d=>d.source==='web'||require('../lib/flipp').active(d,now));
+  for(const [k,v] of Object.entries(out.stores))if(v.status==='ok'){v.count=out.deals.filter(d=>d.store===k).length;if(!v.count)out.stores[k]={status:'unavailable',reason:'No active offers'}}
   try { await enrichAlcohol(out.deals); } catch {} // snapshot-fallback deals get Beer & Wine pack sizes too
   try { addConditions(out.deals); } catch {}
   res.setHeader('Content-Type', 'application/json');

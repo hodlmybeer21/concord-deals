@@ -22,7 +22,7 @@
   };
   const AFTER = { // word after it that makes a different product
     butter: ['cookie','cracker','pecan','chicken','lettuce','bean','croissant','popcorn','toffee','finger','braid','cup','candy','spread','flavored','flavor','squash','rum'],
-    milk: ['chocolate','bone','duds','bath','lotion','shake','thistle','bar','maid'],
+    milk: ['butter','soap','chocolate','bone','duds','bath','lotion','shake','thistle','bar','maid'],
     cream: ['cheese','soda','pie','puff','filled','liqueur','corn','sandwich','of'],
     chicken: ['broth','stock','soup','bouillon','base','flavor','flavored','noodle','nugget','tender','strip','sausage','salad','pot','dog','food','treat','sauce','seasoning','rice','ramen','gravy','burger','patty','dumpling','fried','sea','chowder'],
     corn: ['chowder','flake','chip','starch','syrup','dog','muffin','bread','meal','tortilla','nut','pop','oil','cob_'],
@@ -39,6 +39,7 @@
   const nonFood = (d, qset) => d.some(w => NONFOOD.has(w) && !qset.has(w));
   for (const T of [BEFORE, AFTER]) for (const k of Object.keys(T)) T[k] = [...new Set(T[k].flatMap(w => [stem(w), stem(w + "s")]))]; // compare in the same stemmed form as item tokens
   const okAt = (d, i, qset) => { const w = d[i], b = d[i - 1], a = d[i + 1];
+    if (w === 'milk' && b === 'breeze' && d[i-2] === 'almond' && !qset.has('almond')) return false;
     if (b && (BEFORE[w] || []).includes(b) && !qset.has(b)) return false; if (a && (AFTER[w] || []).includes(a) && !qset.has(a)) return false; return true; };
   // score: fraction of query words found as whole words (after stemming) in a non-compound position
   function score(q, d) {
