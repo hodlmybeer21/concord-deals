@@ -199,7 +199,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const BRAND={'Market Basket':['MB','#1d7a3e'],'Hannaford':['H','#c8102e'],'Aldi':['A','#00205b'],"Shaw's":['S','#d6001c'],"Sam's Club":['SC','#0067a0'],'Walmart':['W','#0071ce'],'Target':['T','#cc0000'],'Costco':['C','#005daa'],'Dollar General':['DG','#a07800'],'Concord Food Co-op':['CO','#4a7c2a']};
 const mono=s=>{const b=BRAND[s]||[s[0],'#555'];return `<span class="mono" style="--b:${b[1]}" aria-hidden="true">${b[0]}</span>`};
 const ts=d=>new Date(d.fetched_at||DATA.fetched_at).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-$('list').value=localStorage.getItem('cd_list')??'milk\neggs\nchicken\nbananas';
+$('list').value=localStorage.getItem('cd_list')??'';
 let _t;$('list').addEventListener('input',()=>{localStorage.setItem('cd_list',$('list').value);clearTimeout(_t);_t=setTimeout(render,400)});
 const MAILTO='nhcart@mail.grokbot.com';
 const etDay=d=>new Date(new Date(d).toLocaleDateString('en-CA',{timeZone:'America/New_York'})+'T00:00:00');
