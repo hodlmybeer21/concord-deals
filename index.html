@@ -5,7 +5,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="NH Cart"><meta name="description" content="NH Cart: New Hampshire grocery flyer deals, meals and a store-by-store trip list. Flyers currently sourced for the Concord, NH area (03301).">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>
 <title>NH Cart · New Hampshire grocery deals, meals & trip list</title>
-<meta property="og:type" content="website"><meta property="og:site_name" content="NH Cart"><meta property="og:title" content="NH Cart · New Hampshire grocery deals"><meta property="og:description" content="Compare this week's flyer prices at Market Basket, Hannaford, Aldi, Shaw's, Sam's Club, Walmart, Target, Costco, Dollar General and Concord Food Co-op, plan meals and shop store by store. Flyers currently sourced for the Concord, NH area (03301)."><meta property="og:image" content="https://concord-deals.vercel.app/icons/icon-512.png"><meta name="twitter:card" content="summary"><meta name="application-name" content="NH Cart">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NH Cart"><meta property="og:title" content="NH Cart · New Hampshire grocery deals"><meta property="og:description" content="Compare this week's flyer prices at Market Basket, Hannaford, Aldi, Shaw's, Target, Dollar General and Concord Food Co-op, plan meals and shop store by store. Flyers currently sourced for the Concord, NH area (03301)."><meta property="og:image" content="https://concord-deals.vercel.app/icons/icon-512.png"><meta name="twitter:card" content="summary"><meta name="application-name" content="NH Cart">
 <style>
 :root{--bg:#f3f5f4;--surface:#fff;--surface-2:#f7f9f8;--line:#e3e8e6;--text:#0f1a16;--muted:#56645f;--faint:#66736e;
 --accent:#0f7a43;--accent-ink:#fff;--accent-soft:#e6f5ec;--accent-line:#9fd8b6;--warn:#9a5b00;--warn-soft:#fff4dc;--bad:#b42318;--bad-soft:#fdecea;
@@ -184,7 +184,7 @@ details.paste{margin-top:10px;font-size:14px}details.paste summary{cursor:pointe
 <div id="tripview" hidden></div>
 <div id="mealsview" hidden aria-live="polite"><div class="card empty" aria-busy="true">Loading meals…</div></div>
 <p class="note" id="privacy">🔒 Privacy: no cookies, aggregate analytics only. Your lists stay on your device.</p>
-<p class="note">NH Cart covers New Hampshire grocery chains; flyers are currently sourced for the Concord, NH area (03301), so prices may differ at other locations. Stores: Market Basket, Hannaford, Aldi, Shaw's, Sam's Club, Walmart, Target, Costco (nearest warehouse is Nashua), Dollar General and Concord Food Co-op (Co+op Deals regional flyer; some items may not be carried in Concord). Flyer prices compare different brands/sizes; check the flyer before you buy.</p>
+<p class="note">NH Cart covers New Hampshire grocery chains; flyers are currently sourced for the Concord, NH area (03301), so prices may differ at other locations. Regular stores: Market Basket, Hannaford, Aldi, Shaw's, Target, Dollar General and Concord Food Co-op (Co+op Deals regional flyer; some items may not be carried in Concord). Flyer prices compare different brands/sizes; check the flyer before you buy.</p>
 </main>
 <div class="dock"><div class="in"><button id="edit" aria-label="Edit list" title="Edit list">✎</button><button id="go">Compare prices</button></div></div>
 <div class="dock" id="mdock"><div class="in"><label class="ptog"><input type="checkbox" id="mpantry"> Include pantry staples (salt, oil…)</label><div class="r"><button id="mclear">Clear</button><button id="madd">Add meals to list</button></div></div></div>
@@ -302,7 +302,11 @@ function showDetail(k,btn){const v=DATA.stores[k],el=$('detail');const open=btn.
   document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-expanded','false'));if(open){el.hidden=true;return}
   btn.setAttribute('aria-expanded','true');el.hidden=false;
   el.innerHTML=`<div class="detail"><b>${esc(k)}</b> — ${v.status==='ok'?`<span class="tag">${esc(v.source)}</span> ${v.count} ${v.source==='web'?'web prices':'deals, '+fmt(v.valid_from)+'–'+fmt(v.valid_to)}${v.source_url?` · <a href="${esc(v.source_url)}" target="_blank" rel="noopener">flyer ↗</a>`:''}${v.web_status?`<br>Web: ${esc(v.web_status)}${v.web_reason?' — '+esc(v.web_reason):''}`:''}`:`unavailable${v.reason?' ('+esc(v.reason)+')':''}`}</div>`}
-fetch('/api/deals').then(r=>{OFFLINE=r.headers.get('X-CD-Cache')==='offline';if(!r.ok)throw 0;return r.json()}).then(d=>{const now=Date.now();d.deals=d.deals.filter(x=>x.source==='web'||(Date.parse(x.valid_from)<=now&&now<=Date.parse(x.valid_to)));for(const [store,v] of Object.entries(d.stores))if(v.status==='ok'){v.count=d.deals.filter(x=>x.store===store).length;if(!v.count)d.stores[store]={status:'unavailable',reason:'No current offers'}}DATA=d;DATA.raw=d.deals;RAWBY={};for(const x of d.raw)if(x.flipp_item_id)RAWBY[x.flipp_item_id]=x;applyMode();offlineBar();
+fetch('/api/deals').then(r=>{OFFLINE=r.headers.get('X-CD-Cache')==='offline';if(!r.ok)throw 0;return r.json()}).then(d=>{const now=Date.now();d.deals=d.deals.filter(x=>x.source==='web'||(Date.parse(x.valid_from)<=now&&now<=Date.parse(x.valid_to)));for(const [store,v] of Object.entries(d.stores))if(v.status==='ok'){v.count=d.deals.filter(x=>x.store===store).length;if(!v.count)d.stores[store]={status:'unavailable',reason:'No current offers'}}
+  // Keep checking occasional sources without advertising them when empty.
+  for(const name of occasionalStores)if(d.stores[name]?.status!=='ok')delete d.stores[name];
+  d.deals=d.deals.filter(x=>Object.hasOwn(d.stores,x.store));
+  DATA=d;DATA.raw=d.deals;RAWBY={};for(const x of d.raw)if(x.flipp_item_id)RAWBY[x.flipp_item_id]=x;applyMode();offlineBar();
   const shops=Object.entries(d.stores),missing=shops.filter(([,v])=>v.status!=='ok');
   const direct={'Market Basket':'https://www.shopmarketbasket.com/weekly-flyer/','Hannaford':'https://www.hannaford.com/weekly-flyer','Walmart':'https://www.walmart.com/store/2055-concord-nh'};
   const panel=$('flyerStatus');panel.hidden=false;
@@ -434,11 +438,13 @@ function tripLine(l,done,owned){const P=l.P,d=P.deal;const tag=P.kind==='sale'?`
   <div class="tn">${esc(l.name)}</div>${l.showQ?`<div class="tq">${esc(l.showQ)}</div>`:''}${l.for.length?`<div class="tfor">for: ${esc(l.for.join(', '))}</div>`:''}
   <div class="tp">${price}${tag}${d?`<span>${esc(d.price_text)}${d.unit&&!d.flag?' / '+esc(d.unit):''}</span>`:''}${P.pinned?'<span class="tag">📌 pinned</span>':''}${P.warn?'<span title="unit unconfirmed">⚠️ unit unconfirmed</span>':''}</div>${d?condHtml(d):''}
   ${d?`<div class="tq">${esc(d.item)}</div>`:''}${P.share?`<div class="tq">${esc(P.share)}</div>`:''}<div class="tact">${src}<button class="tbtn" data-own="${esc(l.key)}">${owned?'↩ Need it':'Have it / skip'}</button></div></div></div>`}
-const tripStores=['Market Basket','Hannaford','Aldi',"Shaw's",'Walmart','Target',"Sam's Club",'Costco','Dollar General','Concord Food Co-op'];
+const occasionalStores=new Set(['Walmart',"Sam's Club",'Costco']);
+function tripChoices(){return Object.keys(DATA?.stores||BRAND).filter(s=>!occasionalStores.has(s)||DATA?.stores[s]?.status==='ok')}
 const tripModes=split=>`<div class="tripModes"><button id="oneTrip" aria-pressed="${!split}">One store</button><button id="splitTrip" aria-pressed="${split}">Split by deals</button></div>`;
 function wireModes(){for(const id of ['oneTrip','splitTrip'])$(id).onclick=()=>{localStorage.setItem('cd_trip_mode',id);renderTrip();window.scrollTo(0,0)}}
 function singleTrip(v,L,done,own){
- const store=localStorage.getItem('cd_destination')||'',leftOnly=localStorage.getItem('cd_remaining')==='1',moveKey='cd_departments:'+store,moves=new Map(LS(moveKey,[]));
+ const tripStores=tripChoices(),saved=localStorage.getItem('cd_destination');
+ const store=tripStores.includes(saved)?saved:'',leftOnly=localStorage.getItem('cd_remaining')==='1',moveKey='cd_departments:'+store,moves=new Map(LS(moveKey,[]));
  const list=L.filter(l=>!own[l.key]),skipped=L.filter(l=>own[l.key]),left=list.filter(l=>!done[l.key]);
  const groups=CORDER.map(c=>[c,list.filter(l=>(moves.get(l.key)||l.cat)===c)]).filter(([,ls])=>ls.length);
  const amount=l=>l.showQ.replace(' (recipes, pinned deal covers it)','').replace(' (pinned)','');
